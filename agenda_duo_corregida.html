@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Duo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c12;
+  --card: #111420;
+  --card2: #181d2e;
+  --border: #252b42;
+  --p1: #6c8fff;
+  --p1s: rgba(108,143,255,.13);
+  --p1g: linear-gradient(135deg,#6c8fff,#a78bfa);
+  --p2: #ff7eb3;
+  --p2s: rgba(255,126,179,.13);
+  --p2g: linear-gradient(135deg,#ff7eb3,#fbbf24);
+  --green: #4ade80;
+  --greens: rgba(74,222,128,.12);
+  --yellow: #fbbf24;
+  --yellows: rgba(251,191,36,.1);
+  --red: #f87171;
+  --grey: #374151;
+  --greys: rgba(55,65,81,.25);
+  --text: #f1f5f9;
+  --dim: #64748b;
+  --dim2: #94a3b8;
+  --r: 12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ══════════ LOGIN ══════════ */
+#screen-login{
+  align-items:center;justify-content:center;
+  background: radial-gradient(ellipse at 20% 50%, rgba(108,143,255,.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 30%, rgba(255,126,179,.07) 0%, transparent 60%),
+              var(--bg);
+}
+.login-box{
+  width:100%;max-width:400px;padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:32px;
+}
+.login-title{text-align:center}
+.login-title h1{font-size:2rem;font-weight:800;letter-spacing:-1px;line-height:1}
+.login-title p{font-size:.85rem;color:var(--dim);margin-top:6px}
+.login-cards{display:flex;flex-direction:column;gap:14px;width:100%}
+.login-btn{
+  width:100%;padding:22px 24px;border-radius:16px;
+  border:1.5px solid;cursor:pointer;
+  display:flex;align-items:center;gap:16px;
+  transition:transform .18s, box-shadow .18s;
+  background:var(--card);
+  font-family:'Outfit',sans-serif;
+  text-align:left;
+}
+.login-btn:hover{transform:translateY(-3px)}
+.login-btn.p1{border-color:var(--p1);box-shadow:0 0 30px rgba(108,143,255,.08)}
+.login-btn.p1:hover{box-shadow:0 8px 40px rgba(108,143,255,.2)}
+.login-btn.p2{border-color:var(--p2);box-shadow:0 0 30px rgba(255,126,179,.08)}
+.login-btn.p2:hover{box-shadow:0 8px 40px rgba(255,126,179,.2)}
+.lb-avatar{
+  width:52px;height:52px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:800;flex-shrink:0;
+}
+.p1 .lb-avatar{background:var(--p1g);color:#fff}
+.p2 .lb-avatar{background:var(--p2g);color:#fff}
+.lb-info h3{font-size:1.05rem;font-weight:700;color:var(--text)}
+.lb-info p{font-size:.78rem;color:var(--dim);margin-top:2px}
+.lb-arrow{margin-left:auto;font-size:1.2rem;opacity:.4;color:var(--text)}
+
+/* ══════════ APP SHELL ══════════ */
+#screen-app{flex-direction:column}
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  background:var(--card);
+  position:sticky;top:0;z-index:99;
+}
+.app-header-left{display:flex;align-items:center;gap:10px}
+.user-chip{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 12px 6px 6px;
+  border-radius:30px;border:1.5px solid;
+}
+.user-chip.p1{border-color:var(--p1);background:var(--p1s)}
+.user-chip.p2{border-color:var(--p2);background:var(--p2s)}
+.chip-av{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:800;
+}
+.p1 .chip-av{background:var(--p1g);color:#fff}
+.p2 .chip-av{background:var(--p2g);color:#fff}
+.chip-name{font-size:.82rem;font-weight:700}
+.btn-logout{
+  background:none;border:1px solid var(--border);
+  color:var(--dim);padding:6px 12px;border-radius:8px;
+  cursor:pointer;font-size:.75rem;font-family:'Outfit',sans-serif;
+  transition:all .15s;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* ── NOTIF BELL ── */
+.notif-btn{
+  position:relative;background:none;border:1.5px solid var(--border);
+  border-radius:10px;padding:7px 10px;cursor:pointer;
+  font-size:1rem;color:var(--dim2);transition:all .15s;
+}
+.notif-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+.notif-badge{
+  position:absolute;top:-5px;right:-5px;
+  background:var(--red);color:#fff;
+  width:16px;height:16px;border-radius:50%;
+  font-size:.6rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;
+}
+
+/* ── DAYS ── */
+.days-bar{
+  display:flex;gap:6px;padding:12px 16px;
+  overflow-x:auto;background:var(--card);
+  border-bottom:1px solid var(--border);
+}
+.days-bar::-webkit-scrollbar{height:2px}
+.day-tab{
+  flex-shrink:0;padding:7px 14px;border-radius:8px;
+  font-size:.75rem;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--border);background:transparent;
+  color:var(--dim);transition:all .15s;
+  font-family:'DM Mono',monospace;letter-spacing:.5px;
+}
+.day-tab:hover{border-color:var(--yellow);color:var(--yellow)}
+.day-tab.active{background:var(--yellow);border-color:var(--yellow);color:#000}
+
+/* ── CONTENT ── */
+.app-content{padding:16px;display:flex;flex-direction:column;gap:12px;max-width:600px;margin:0 auto;width:100%}
+
+/* ── BLOCKS ── */
+.block{
+  border-radius:var(--r);padding:12px 14px;
+  border-left:3px solid;position:relative;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.block-time{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--dim);margin-bottom:3px}
+.block-label{font-size:.9rem;font-weight:600;line-height:1.3}
+.block-tag{
+  display:inline-block;margin-top:5px;
+  font-size:.62rem;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding:2px 7px;border-radius:5px;
+}
+.b-fixed{background:var(--greys);border-color:var(--grey)}
+.b-fixed .block-tag{background:var(--grey);color:#9ca3af}
+.b-class-p1{background:var(--p1s);border-color:var(--p1)}
+.b-class-p1 .block-tag{background:var(--p1);color:#fff}
+.b-class-p2{background:var(--p2s);border-color:var(--p2)}
+.b-class-p2 .block-tag{background:var(--p2);color:#fff}
+.b-free{background:var(--yellows);border-color:var(--yellow)}
+.b-free .block-tag{background:var(--yellow);color:#000}
+.b-study-root{
+  background:var(--greens);border-color:var(--green);
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.b-study-root:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(74,222,128,.15)}
+.b-study-root .block-tag{background:var(--green);color:#000}
+
+/* sub-tasks */
+.subtasks{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.subtask{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+}
+.subtask-check{
+  width:18px;height:18px;border-radius:5px;
+  border:1.5px solid var(--border);background:none;
+  flex-shrink:0;cursor:pointer;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.subtask-check.done{background:var(--green);border-color:var(--green)}
+.subtask-check.done::after{content:'✓';font-size:.65rem;color:#000;font-weight:800}
+.subtask-body{flex:1;min-width:0}
+.subtask-title{font-size:.82rem;font-weight:600;line-height:1.3}
+.subtask-title.done{text-decoration:line-through;color:var(--dim)}
+.subtask-time{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--dim);margin-top:1px}
+.subtask-note{font-size:.72rem;color:var(--yellow);margin-top:2px}
+.subtask-del{
+  background:none;border:none;color:var(--dim);
+  cursor:pointer;font-size:.85rem;padding:2px 4px;
+  opacity:.4;transition:opacity .15s;flex-shrink:0;
+}
+.subtask-del:hover{opacity:1;color:var(--red)}
+.btn-add-sub{
+  width:100%;padding:7px;border-radius:8px;
+  background:none;border:1px dashed var(--border);
+  color:var(--dim);font-size:.8rem;cursor:pointer;
+  font-family:'Outfit',sans-serif;margin-top:4px;
+  transition:all .15s;
+}
+.btn-add-sub:hover{border-color:var(--green);color:var(--green)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4)}50%{box-shadow:0 0 0 6px transparent}}
+
+/* ══════════ MODAL ══════════ */
+.modal-ov{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.75);z-index:200;
+  align-items:flex-end;justify-content:center;
+  padding:0;
+}
+.modal-ov.open{display:flex}
+.modal{
+  background:var(--card2);
+  border:1.5px solid var(--border);
+  border-radius:20px 20px 0 0;
+  padding:24px 20px 32px;
+  width:100%;max-width:480px;
+  animation:slideUp .22s ease;
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:.75rem;color:var(--dim);margin-bottom:18px}
+.modal label{font-size:.78rem;font-weight:600;color:var(--dim2);display:block;margin-bottom:5px}
+.modal input,.modal textarea{
+  width:100%;background:var(--card);
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:10px 12px;color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:.88rem;
+  margin-bottom:14px;outline:none;resize:vertical;
+  transition:border-color .15s;
+}
+.modal input:focus,.modal textarea:focus{border-color:var(--yellow)}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn{padding:9px 20px;border-radius:8px;font-family:'Outfit',sans-serif;
+  font-size:.85rem;font-weight:700;cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-cancel{background:var(--card);color:var(--dim);border:1.5px solid var(--border)}
+.btn-save{background:var(--yellow);color:#000}
+
+/* ══════════ NOTIF PANEL ══════════ */
+.notif-panel{
+  display:none;position:fixed;top:58px;right:12px;
+  width:300px;max-height:400px;overflow-y:auto;
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:14px;z-index:150;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  animation:fadeIn .15s ease;
+}
+.notif-panel.open{display:block}
+.notif-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-bottom:1px solid var(--border);
+}
+.notif-header h4{font-size:.85rem;font-weight:700}
+.notif-clear{background:none;border:none;color:var(--dim);font-size:.72rem;cursor:pointer;font-family:'Outfit',sans-serif}
+.notif-clear:hover{color:var(--red)}
+.notif-item{
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  display:flex;gap:10px;align-items:flex-start;
+}
+.notif-item:last-child{border-bottom:none}
+.notif-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.notif-body p{font-size:.8rem;font-weight:600;line-height:1.3}
+.notif-body span{font-size:.7rem;color:var(--dim);font-family:'DM Mono',monospace}
+.notif-empty{padding:20px;text-align:center;color:var(--dim);font-size:.82rem}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:12px;padding:12px 18px;
+  font-size:.85rem;font-weight:600;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);
+  z-index:300;transition:transform .3s ease;
+  display:flex;align-items:center;gap:10px;
+  max-width:320px;text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast-icon{font-size:1.2rem}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-title">
+      <h1>📅 Agenda<br>Duo</h1>
+      <p>Selecciona tu perfil para continuar</p>
+    </div>
+    <div class="login-cards">
+      <button class="login-btn p1" onclick="login('p1')">
+        <div class="lb-avatar">R</div>
+        <div class="lb-info">
+          <h3>Ronaldo</h3>
+          <p>Ingeniería de Sistemas</p>
+        </div>
+        <span class="lb-arrow">→</span>
+      </button>
+      <button class="login-btn p2" onclick="login('p2')">
+        <div class="lb-avatar">S</div>
+        <div class="lb-info">
+          <h3>Salud</h3>
+          <p>Ciencias de la Salud</p>
+        </div>
+        <span class="lb-arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="screen-app" class="screen">
+  <div class="app-header">
+    <div class="app-header-left">
+      <div class="user-chip" id="user-chip">
+        <div class="chip-av" id="chip-av"></div>
+        <span class="chip-name" id="chip-name"></span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="notif-btn" id="notif-btn" onclick="toggleNotifPanel()">
+        🔔
+        <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+      </button>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div class="days-bar" id="days-bar"></div>
+  <div class="app-content" id="app-content"></div>
+</div>
+
+<!-- MODAL añadir sub-tarea -->
+<div class="modal-ov" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Dividir bloque de estudio</h3>
+    <p class="modal-sub" id="modal-sub"></p>
+    <label>Tarea / Materia</label>
+    <input type="text" id="m-task" placeholder="Ej: Estudiar derivadas – Cálculo I">
+    <div class="time-row">
+      <div>
+        <label>Hora inicio</label>
+        <input type="time" id="m-start">
+      </div>
+      <div>
+        <label>Hora fin</label>
+        <input type="time" id="m-end">
+      </div>
+    </div>
+    <label>Nota rápida (opcional)</label>
+    <input type="text" id="m-note" placeholder="Ej: Llevar libro, ejercicios pág. 50…">
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-save" onclick="saveSubtask()">+ Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-header">
+    <h4>🔔 Notificaciones</h4>
+    <button class="notif-clear" onclick="clearNotifs()">Limpiar todo</button>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">⏰</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  SCHEDULE DATA
+// ══════════════════════════════════════════
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+
+// type: 'fixed' | 'class' | 'study' | 'free'
+const SCHED = {
+  p1: {
+    Lunes:[
+      {t:'07:00–08:00',l:'Despertar y desayuno',type:'fixed'},
+      {t:'08:00–10:30',l:'Estudio en casa',type:'study',id:'l1_1'},
+      {t:'10:30–12:15',l:'Preparar y comer el almuerzo',type:'fixed'},
+      {t:'12:15–13:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'13:00–14:30',l:'CLASE: Cálculo I',type:'class'},
+      {t:'14:30–15:15',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'15:15–20:45',l:'Estudio / Tiempo libre',type:'study',id:'l1_2'},
+      {t:'20:45–21:30',l:'Cena compartida (lava platos)',type:'free'},
+      {t:'21:30–23:00',l:'Estudio nocturno',type:'study',id:'l1_3'},
+      {t:'23:00–23:45',l:'Ejercicio, aseo personal y dormir (23:45)',type:'fixed'},
+    ],
+    Martes:[
+      {t:'07:00–08:00',l:'Despertar y desayuno (encargado del desayuno)',type:'fixed'},
+      {t:'08:00–09:00',l:'Aseo de la casa',type:'fixed'},
+      {t:'09:00–10:30',l:'Estudio en casa',type:'study',id:'ma1_1'},
+      {t:'10:30–12:15',l:'Preparar el almuerzo',type:'fixed'},
+      {t:'12:15–13:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'13:00–16:00',l:'CLASES: Física I y Cálculo I',type:'class'},
+      {t:'16:00–16:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'16:45–20:30',l:'Estudio',type:'study',id:'ma1_2'},
+      {t:'20:30–21:00',l:'Cena compartida',type:'free'},
+      {t:'21:00–23:00',l:'Estudio nocturno',type:'study',id:'ma1_3'},
+      {t:'23:00–23:45',l:'Ejercicio, aseo personal y dormir (23:45)',type:'fixed'},
+    ],
+    Miércoles:[
+      {t:'07:00–08:00',l:'Despertar y desayuno',type:'fixed'},
+      {t:'08:00–09:00',l:'Aseo de la casa',type:'fixed'},
+      {t:'09:00–11:30',l:'Estudio en casa',type:'study',id:'mi1_1'},
+      {t:'11:30–12:15',l:'Comer afuera',type:'fixed'},
+      {t:'12:15–13:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'13:00–16:00',l:'CLASES: Programación I y Física I',type:'class'},
+      {t:'16:00–16:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'16:45–19:30',l:'Estudio',type:'study',id:'mi1_2'},
+      {t:'19:30–21:00',l:'Cena compartida (lava platos)',type:'free'},
+      {t:'21:00–22:00',l:'Estudio nocturno',type:'study',id:'mi1_3'},
+      {t:'22:00–22:45',l:'Aseo personal y dormir (22:45)',type:'fixed'},
+    ],
+    Jueves:[
+      {t:'07:00–08:00',l:'Despertar y desayuno (preparar desayuno personal)',type:'fixed'},
+      {t:'08:00–11:30',l:'Estudio en casa',type:'study',id:'j1_1'},
+      {t:'11:30–12:15',l:'Almuerzo afuera',type:'fixed'},
+      {t:'12:15–13:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'13:00–16:00',l:'CLASE: Responsabilidad Social Universitaria',type:'class'},
+      {t:'16:00–16:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'16:45–20:30',l:'Estudio',type:'study',id:'j1_2'},
+      {t:'20:30–21:00',l:'Cena compartida (lavar platos)',type:'free'},
+      {t:'21:00–23:00',l:'Estudio nocturno',type:'study',id:'j1_3'},
+      {t:'23:00–23:45',l:'Ejercicio, aseo personal y dormir (23:45)',type:'fixed'},
+    ],
+    Viernes:[
+      {t:'07:00–08:00',l:'Despertar y desayuno',type:'fixed'},
+      {t:'08:00–11:00',l:'Estudio en casa',type:'study',id:'v1_1'},
+      {t:'11:00–13:45',l:'Preparado y almuerzo',type:'fixed'},
+      {t:'13:45–14:30',l:'Transporte (Ida)',type:'fixed'},
+      {t:'14:30–16:00',l:'CLASE: Programación I',type:'class'},
+      {t:'16:00–16:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'16:45–20:15',l:'Lavar ropa',type:'fixed'},
+      {t:'20:15–21:00',l:'Cena compartida (lavar platos)',type:'free'},
+      {t:'21:00–22:00',l:'Estudio nocturno',type:'study',id:'v1_2'},
+      {t:'22:00–23:00',l:'Limpieza de la casa',type:'fixed'},
+      {t:'23:00–23:45',l:'Ejercicio, aseo personal y dormir (23:45)',type:'fixed'},
+    ],
+    Sábado:[
+      {t:'08:00–09:00',l:'Despertar y desayuno',type:'fixed'},
+      {t:'09:00–11:15',l:'Estudio / Repaso matutino',type:'study',id:'s1_1'},
+      {t:'11:15–13:00',l:'Preparar almuerzo',type:'fixed'},
+      {t:'13:00–20:00',l:'Tarde libre / aseo',type:'free'},
+      {t:'20:30–21:45',l:'Cena compartida (lavar platos)',type:'free'},
+      {t:'21:45–22:00',l:'Tiempo libre',type:'free'},
+      {t:'22:00–22:45',l:'Aseo personal y dormir (22:45)',type:'fixed'},
+    ],
+  },
+
+  p2: {
+    Lunes:[
+      {t:'07:00–08:00',l:'Despertar y desayuno (prepara el desayuno)',type:'fixed'},
+      {t:'08:00–09:15',l:'Estudio matutino',type:'study',id:'l2_1'},
+      {t:'09:15–10:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'10:00–13:00',l:'CLASE: Histología I',type:'class'},
+      {t:'13:00–13:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'13:45–14:30',l:'Almuerzo en casa, almuerzo ya listo (lava platos)',type:'fixed'},
+      {t:'14:30–15:30',l:'Limpieza de la casa',type:'fixed'},
+      {t:'15:30–19:30',l:'Estudio en casa',type:'study',id:'l2_2'},
+      {t:'19:30–21:15',l:'Cena compartida (prepara la cena)',type:'free'},
+      {t:'21:15–23:00',l:'Estudio nocturno',type:'study',id:'l2_3'},
+      {t:'23:00–23:30',l:'Aseo personal y dormir (23:30)',type:'fixed'},
+    ],
+    Martes:[
+      {t:'07:00–08:00',l:'Despertar y desayuno',type:'fixed'},
+      {t:'08:00–11:00',l:'Estudio en casa',type:'study',id:'ma2_1'},
+      {t:'11:00–11:30',l:'Transporte (Ida)',type:'fixed'},
+      {t:'11:30–13:00',l:'CLASE: Soporte Básico de la Vida',type:'class'},
+      {t:'13:00–13:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'13:45–14:30',l:'Almuerzo (lava platos y ollas)',type:'fixed'},
+      {t:'14:30–19:30',l:'Estudio en casa',type:'study',id:'ma2_2'},
+      {t:'19:30–20:45',l:'Cena compartida',type:'free'},
+      {t:'20:45–22:15',l:'Estudio nocturno',type:'study',id:'ma2_3'},
+      {t:'22:15–22:30',l:'Aseo personal y dormir (22:30)',type:'fixed'},
+    ],
+    Miércoles:[
+      {t:'07:00–08:00',l:'Despertar, aseo y desayuno (preparar desayuno)',type:'fixed'},
+      {t:'08:00–08:30',l:'Transporte (Ida)',type:'fixed'},
+      {t:'08:30–10:00',l:'CLASE: Anatomía Humana I',type:'class'},
+      {t:'10:00–11:15',l:'Hueco: estudio en la universidad',type:'study',id:'mi2_1'},
+      {t:'11:15–12:15',l:'Almuerzo',type:'fixed'},
+      {t:'12:15–14:30',l:'CLASE: Soporte Básico de la Vida',type:'class'},
+      {t:'14:30–15:15',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'15:15–19:30',l:'Estudio',type:'study',id:'mi2_2'},
+      {t:'19:30–20:45',l:'Cena compartida',type:'free'},
+      {t:'20:45–21:45',l:'Estudio nocturno',type:'study',id:'mi2_3'},
+      {t:'21:45–22:15',l:'Aseo personal, preparar cosas y dormir (22:15)',type:'fixed'},
+    ],
+    Jueves:[
+      {t:'05:30–06:15',l:'Despertar y aseo',type:'fixed'},
+      {t:'06:15–07:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'07:00–11:30',l:'CLASES: Embriología y Anatomía Humana I',type:'class'},
+      {t:'11:30–12:15',l:'Almuerzo afuera',type:'fixed'},
+      {t:'12:15–13:00',l:'Transporte de regreso',type:'fixed'},
+      {t:'13:00–19:30',l:'Estudio',type:'study',id:'j2_1'},
+      {t:'19:30–21:00',l:'Cena compartida',type:'free'},
+      {t:'21:00–21:45',l:'Limpiar',type:'fixed'},
+      {t:'21:45–22:15',l:'Aseo personal, preparar cosas y dormir (22:15)',type:'fixed'},
+    ],
+    Viernes:[
+      {t:'05:30–06:15',l:'Despertar, aseo y desayuno',type:'fixed'},
+      {t:'06:15–07:00',l:'Transporte (Ida)',type:'fixed'},
+      {t:'07:00–11:30',l:'CLASES: Embriología y Anatomía Humana I',type:'class'},
+      {t:'11:30–12:15',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'12:15–13:15',l:'Almuerzo (lavar platos)',type:'fixed'},
+      {t:'13:15–19:30',l:'Estudio',type:'study',id:'v2_1'},
+      {t:'19:30–21:00',l:'Cena compartida',type:'free'},
+      {t:'21:00–22:30',l:'Estudio nocturno',type:'study',id:'v2_2'},
+      {t:'22:30–23:15',l:'Aseo personal, preparar cosas y dormir (23:15)',type:'fixed'},
+    ],
+    Sábado:[
+      {t:'06:30–07:45',l:'Despertar, aseo y desayuno (preparar desayuno)',type:'fixed'},
+      {t:'07:45–08:30',l:'Transporte (Ida)',type:'fixed'},
+      {t:'08:30–10:00',l:'CLASE: Anatomía Humana I',type:'class'},
+      {t:'10:00–10:45',l:'Transporte (Vuelta)',type:'fixed'},
+      {t:'10:45–13:00',l:'Lavar ropa',type:'fixed'},
+      {t:'13:00–14:00',l:'Almorzar (lavar platos)',type:'fixed'},
+      {t:'14:00–20:30',l:'Lavar ropa / libre',type:'fixed'},
+      {t:'20:30–21:45',l:'Preparar cena',type:'fixed'},
+      {t:'21:45–22:15',l:'Aseo personal y dormir (22:15)',type:'fixed'},
+    ],
+  }
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let person = null;
+let activeDay = 'Lunes';
+let data = {};
+let notifs = [];
+let editingBlock = null;
+let notifInterval = null;
+let notifPermission = false;
+
+const STORE_DATA = 'agendaduo_data_v2';
+const STORE_NOTIFS = 'agendaduo_notifs_v2';
+const STORE_PANEL = 'agendaduo_notif_panel_v2';
+
+// ══════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════
+async function loadData() {
+  try {
+    const savedData = localStorage.getItem(STORE_DATA);
+    data = savedData ? JSON.parse(savedData) : {};
+  } catch (e) {
+    data = {};
+  }
+
+  try {
+    const savedNotifs = localStorage.getItem(STORE_NOTIFS);
+    notifs = savedNotifs ? JSON.parse(savedNotifs) : [];
+  } catch (e) {
+    notifs = [];
+  }
+}
+
+async function saveData() {
+  localStorage.setItem(STORE_DATA, JSON.stringify(data));
+}
+
+async function saveNotifs() {
+  localStorage.setItem(STORE_NOTIFS, JSON.stringify(notifs));
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function getCurrentMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function parseTime(str) {
+  if (!str) return -1;
+  const [h,m] = str.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function minsToStr(m) {
+  const h = String(Math.floor(m / 60)).padStart(2,'0');
+  const mm = String(m % 60).padStart(2,'0');
+  return `${h}:${mm}`;
+}
+
+function blockTimeToMins(tRange) {
+  const parts = tRange.replace('–','-').split('-');
+  return { start: parseTime(parts[0].trim()), end: parseTime(parts[1].trim()) };
+}
+
+function isNow(tRange) {
+  const todayIndex = new Date().getDay();
+  const dayNames = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  if (dayNames[todayIndex] !== activeDay) return false;
+  const {start, end} = blockTimeToMins(tRange);
+  const cur = getCurrentMinutes();
+  return cur >= start && cur < end;
+}
+
+function tagLabel(type, label) {
+  const text = (label || '').toLowerCase();
+
+  if (type === 'class') return 'CLASE';
+  if (type === 'study') return 'ESTUDIO ✏️';
+  if (type === 'free') return 'LIBRE';
+  if (text.includes('aseo') || text.includes('limpieza') || text.includes('limpiar') || text.includes('lavar') || text.includes('lava')) return 'LIMPIEZA';
+  if (text.includes('transporte')) return 'TRÁNSITO';
+  if (text.includes('almuerzo') || text.includes('cena') || text.includes('desayuno')) return 'COMIDA';
+
+  return 'RUTINA';
+}
+
+function nowMarker(tRange) {
+  if (!isNow(tRange)) return '';
+  return `
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--yellow);animation:pulse 1.4s infinite;flex-shrink:0"></div>
+      <span style="font-size:.65rem;color:var(--yellow);font-weight:700;letter-spacing:.5px">AHORA MISMO</span>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+//  LOGIN / LOGOUT
+// ══════════════════════════════════════════
+async function login(p) {
+  person = p;
+  await loadData();
+
+  const names = {p1:'Ronaldo', p2:'Salud'};
+  const initials = {p1:'R', p2:'S'};
+
+  document.getElementById('chip-av').textContent = initials[p];
+  document.getElementById('chip-name').textContent = names[p];
+
+  const chip = document.getElementById('user-chip');
+  chip.className = `user-chip ${p}`;
+
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    const perm = await Notification.requestPermission();
+    notifPermission = perm === 'granted';
+  } else if ('Notification' in window) {
+    notifPermission = Notification.permission === 'granted';
+  }
+
+  renderDays();
+  renderContent();
+  renderNotifPanel();
+  updateNotifBadge();
+  startNotifChecker();
+}
+
+function logout() {
+  person = null;
+  activeDay = 'Lunes';
+  clearInterval(notifInterval);
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  RENDER DAYS
+// ══════════════════════════════════════════
+function renderDays() {
+  const bar = document.getElementById('days-bar');
+  bar.innerHTML = '';
+
+  DAYS.forEach(d => {
+    const b = document.createElement('button');
+    b.className = 'day-tab' + (d === activeDay ? ' active' : '');
+    b.textContent = d.slice(0,3).toUpperCase();
+    b.onclick = () => {
+      activeDay = d;
+      renderDays();
+      renderContent();
+    };
+    bar.appendChild(b);
+  });
+}
+
+// ══════════════════════════════════════════
+//  RENDER CONTENT
+// ══════════════════════════════════════════
+function renderContent() {
+  const cont = document.getElementById('app-content');
+  cont.innerHTML = '';
+
+  if (!person) return;
+
+  const blocks = SCHED[person][activeDay] || [];
+
+  blocks.forEach(block => {
+    const wrap = document.createElement('div');
+
+    if (block.type === 'study') {
+      wrap.className = 'block b-study-root';
+
+      const blockJson = encodeURIComponent(JSON.stringify({
+        id: block.id,
+        time: block.t,
+        label: block.l
+      }));
+
+      wrap.innerHTML = `
+        ${nowMarker(block.t)}
+        <div class="block-time">${escapeHtml(block.t)}</div>
+        <div class="block-label">${escapeHtml(block.l)}</div>
+        <span class="block-tag">ESTUDIO ✏️</span>
+        <div class="subtasks" id="subs-${escapeHtml(block.id)}"></div>
+        <button class="btn-add-sub" onclick="openModalFromEncoded('${blockJson}')">+ Dividir este bloque</button>
+      `;
+
+      cont.appendChild(wrap);
+      renderSubtasks(block.id);
+    } else {
+      const cls = block.type === 'class' ? `b-class-${person}` :
+                  block.type === 'free' ? 'b-free' : 'b-fixed';
+
+      wrap.className = `block ${cls}`;
+      wrap.innerHTML = `
+        ${nowMarker(block.t)}
+        <div class="block-time">${escapeHtml(block.t)}</div>
+        <div class="block-label">${escapeHtml(block.l)}</div>
+        <span class="block-tag">${escapeHtml(tagLabel(block.type, block.l))}</span>
+      `;
+
+      cont.appendChild(wrap);
+    }
+  });
+}
+
+function renderSubtasks(blockId) {
+  const cont = document.getElementById('subs-' + blockId);
+  if (!cont) return;
+
+  cont.innerHTML = '';
+
+  const subs = data[blockId] || [];
+
+  subs.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'subtask';
+
+    div.innerHTML = `
+      <div class="subtask-check ${s.done ? 'done' : ''}" onclick="toggleSub('${escapeHtml(blockId)}',${i})"></div>
+      <div class="subtask-body">
+        <div class="subtask-title ${s.done ? 'done' : ''}">${escapeHtml(s.task)}</div>
+        ${s.start && s.end ? `<div class="subtask-time">${escapeHtml(s.start)} – ${escapeHtml(s.end)}</div>` : ''}
+        ${s.note ? `<div class="subtask-note">📌 ${escapeHtml(s.note)}</div>` : ''}
+      </div>
+      <button class="subtask-del" onclick="deleteSub('${escapeHtml(blockId)}',${i})" title="Eliminar">✕</button>
+    `;
+
+    cont.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════
+//  SUBTASK CRUD
+// ══════════════════════════════════════════
+function openModalFromEncoded(encodedBlock) {
+  const block = JSON.parse(decodeURIComponent(encodedBlock));
+  openModal(block.id, block.time, block.label);
+}
+
+function openModal(blockId, blockTime, blockLabel) {
+  editingBlock = {id: blockId, time: blockTime, label: blockLabel};
+
+  document.getElementById('modal-title').textContent = blockLabel;
+  document.getElementById('modal-sub').textContent = `${activeDay} · ${blockTime}`;
+
+  const {start} = blockTimeToMins(blockTime);
+  const subs = data[blockId] || [];
+  let suggestStart = start;
+
+  if (subs.length > 0) {
+    const last = subs[subs.length - 1];
+    if (last.end) suggestStart = parseTime(last.end);
+  }
+
+  document.getElementById('m-start').value = minsToStr(suggestStart);
+  document.getElementById('m-end').value = '';
+  document.getElementById('m-task').value = '';
+  document.getElementById('m-note').value = '';
+
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('m-task').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingBlock = null;
+}
+
+async function saveSubtask() {
+  if (!editingBlock) {
+    showToast('⚠️ No hay bloque seleccionado', '#f87171');
+    return;
+  }
+
+  const block = {...editingBlock};
+
+  const task = document.getElementById('m-task').value.trim();
+  if (!task) {
+    showToast('⚠️ Escribe el nombre de la tarea', '#f87171');
+    return;
+  }
+
+  const start = document.getElementById('m-start').value;
+  const end = document.getElementById('m-end').value;
+  const note = document.getElementById('m-note').value.trim();
+
+  if (start && end && parseTime(end) <= parseTime(start)) {
+    showToast('⚠️ La hora fin debe ser mayor que la hora inicio', '#f87171');
+    return;
+  }
+
+  const sub = {
+    task,
+    start,
+    end,
+    note,
+    done: false
+  };
+
+  if (!data[block.id]) {
+    data[block.id] = [];
+  }
+
+  data[block.id].push(sub);
+  await saveData();
+
+  if (start) {
+    scheduleNotif(sub, block.label);
+  }
+
+  closeModal();
+  renderContent();
+  showToast(`✅ "${task}" añadido`);
+}
+
+async function toggleSub(blockId, idx) {
+  if (!data[blockId]) return;
+
+  data[blockId][idx].done = !data[blockId][idx].done;
+  await saveData();
+
+  renderSubtasks(blockId);
+
+  if (data[blockId][idx].done) {
+    showToast('✅ ¡Tarea completada!');
+  }
+}
+
+async function deleteSub(blockId, idx) {
+  if (!data[blockId]) return;
+
+  data[blockId].splice(idx, 1);
+
+  await saveData();
+  renderSubtasks(blockId);
+  showToast('🗑️ Tarea eliminada');
+}
+
+// ══════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════
+function scheduleNotif(sub, blockLabel) {
+  if (!sub.start) return;
+
+  const entry = {
+    id: Date.now() + Math.random(),
+    task: sub.task,
+    blockLabel,
+    start: sub.start,
+    end: sub.end,
+    day: activeDay,
+    person,
+    fired: false
+  };
+
+  notifs.push(entry);
+  saveNotifs();
+  updateNotifBadge();
+}
+
+function startNotifChecker() {
+  clearInterval(notifInterval);
+  notifInterval = setInterval(checkNotifs, 30000);
+  checkNotifs();
+}
+
+function checkNotifs() {
+  if (!notifs.length || !person) return;
+
+  const todayName = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date().getDay()];
+  const curMins = getCurrentMinutes();
+  let changed = false;
+
+  notifs.forEach(n => {
+    if (n.fired || n.person !== person || n.day !== todayName) return;
+
+    const startMins = parseTime(n.start);
+    if (startMins < 0) return;
+
+    const diff = startMins - curMins;
+
+    if (diff <= 5 && diff >= -2) {
+      n.fired = true;
+      changed = true;
+      fireNotification(n, diff);
+    }
+  });
+
+  if (changed) {
+    saveNotifs();
+  }
+
+  updateNotifBadge();
+}
+
+function fireNotification(n, diff) {
+  const msg = diff > 0
+    ? `En ${diff} min: ${n.task}`
+    : `Ahora: ${n.task}`;
+
+  showToast(`⏰ ${msg}`, '#fbbf24', 6000);
+  addNotifToPanel(n, diff);
+  updateNotifBadge();
+
+  if (notifPermission && 'Notification' in window) {
+    try {
+      new Notification('📚 Agenda Duo', {
+        body: msg,
+        tag: String(n.id)
+      });
+    } catch(e) {
+      console.warn('No se pudo crear la notificación:', e);
+    }
+  }
+}
+
+function addNotifToPanel(n, diff) {
+  const stored = JSON.parse(localStorage.getItem(STORE_PANEL) || '[]');
+
+  stored.unshift({
+    icon: diff > 0 ? '⏰' : '🔔',
+    msg: diff > 0 ? `En ${diff} min: ${n.task}` : `Ahora: ${n.task}`,
+    sub: `${n.day} · ${n.start}${n.end ? ' – '+n.end : ''}`,
+    ts: Date.now()
+  });
+
+  if (stored.length > 30) stored.pop();
+
+  localStorage.setItem(STORE_PANEL, JSON.stringify(stored));
+  renderNotifPanel();
+}
+
+function renderNotifPanel() {
+  const list = document.getElementById('notif-list');
+  const stored = JSON.parse(localStorage.getItem(STORE_PANEL) || '[]');
+
+  if (!stored.length) {
+    list.innerHTML = '<div class="notif-empty">Sin notificaciones aún.<br>Las recibirás cuando se acerque tu horario.</div>';
+    return;
+  }
+
+  list.innerHTML = stored.map(n => `
+    <div class="notif-item">
+      <div class="notif-icon">${escapeHtml(n.icon)}</div>
+      <div class="notif-body">
+        <p>${escapeHtml(n.msg)}</p>
+        <span>${escapeHtml(n.sub)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateNotifBadge() {
+  const stored = JSON.parse(localStorage.getItem(STORE_PANEL) || '[]');
+  const badge = document.getElementById('notif-badge');
+
+  if (stored.length > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = stored.length > 9 ? '9+' : stored.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function toggleNotifPanel() {
+  const panel = document.getElementById('notif-panel');
+  panel.classList.toggle('open');
+  renderNotifPanel();
+}
+
+function clearNotifs() {
+  localStorage.removeItem(STORE_PANEL);
+  renderNotifPanel();
+  updateNotifBadge();
+}
+
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  const btn = document.getElementById('notif-btn');
+
+  if (panel.classList.contains('open') && !panel.contains(e.target) && !btn.contains(e.target)) {
+    panel.classList.remove('open');
+  }
+});
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+
+function showToast(msg, color, dur = 3000) {
+  const t = document.getElementById('toast');
+
+  document.getElementById('toast-msg').textContent = msg;
+
+  if (color) {
+    t.style.borderColor = color;
+  } else {
+    t.style.borderColor = '';
+  }
+
+  t.classList.add('show');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// Close modal on overlay click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+(async () => {
+  await loadData();
+  renderNotifPanel();
+  updateNotifBadge();
+})();
+</script>
+</body>
+</html>
